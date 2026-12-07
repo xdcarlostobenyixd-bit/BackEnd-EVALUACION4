@@ -128,8 +128,9 @@ del proveedor PostgreSQL elegido y sus propias condiciones.
 1. En Vercel, importa el mismo repositorio.
 2. Configura **Root Directory** como `frontend`.
 3. Vercel usará `npm run build` y publicará `dist/`.
-4. Abre la URL asignada por Vercel y escribe la URL HTTPS del backend en
-   **URL pública del backend**. El navegador la guardará para la próxima visita.
+4. Abre la URL asignada por Vercel. El frontend ya viene configurado con la URL
+   pública del backend en `frontend/config.js`; el campo **URL pública del
+   backend** permite cambiarla y guarda el cambio en ese navegador.
 5. Copia el dominio de Vercel y agrégalo en la variable `CORS_ALLOWED_ORIGINS`
    del servicio Render, por ejemplo:
 
