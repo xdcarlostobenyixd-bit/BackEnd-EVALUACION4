@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Agenda ES4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000"},
+    {"key": "access", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Obtener token",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{baseUrl}}/api/token/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"USUARIO_PRUEBA\",\n  \"password\": \"CLAVE_PRUEBA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Estadisticas - caso exitoso",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{access}}"}],
+        "url": "{{baseUrl}}/api/contactos/estadisticas/?meses=12"
+      }
+    },
+    {
+      "name": "IA - caso exitoso",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{access}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{baseUrl}}/api/contactos/1/analizar-ia/",
+        "body": {"mode": "raw", "raw": "{}"}
+      }
+    },
+    {
+      "name": "IA - sin clave (error)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{access}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{baseUrl}}/api/contactos/1/analizar-ia/",
+        "body": {"mode": "raw", "raw": "{}"}
+      }
+    }
+  ]
+}

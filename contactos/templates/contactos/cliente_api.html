@@ -4,33 +4,98 @@
 
 {% block content %}
 <style>
-    .api-layout { max-width: 1000px; margin: 0 auto; }
-    .api-card { background: white; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 20px; }
+    .api-layout { max-width: 1120px; margin: 0 auto; }
+    .api-card {
+        background: var(--surface);
+        padding: 26px;
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        margin-bottom: 22px;
+    }
     .api-card h2, .api-card h3 { margin-top: 0; }
+    .api-card h2 { font-size: 1.55rem; }
+    .api-card h3 { color: var(--text); }
+    .api-card p { color: var(--muted); }
+    .client-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 22px;
+        margin-bottom: 18px;
+        border-radius: 14px;
+        color: white;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+    .client-hero h2 { margin: 0 0 6px; color: white; }
+    .client-hero p { margin: 0; color: #e0e7ff; max-width: 650px; }
+    .status-pill {
+        flex: none;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .22);
+        font-size: .82rem;
+        font-weight: 700;
+    }
     .api-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .api-form .campo { min-width: 0; }
     .api-form .campo-completo { grid-column: 1 / -1; }
     .api-form label { display: block; margin-bottom: 6px; font-weight: bold; }
-    .api-form input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .api-form input, .api-form select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-soft);
+        color: var(--text);
+    }
+    .api-form input:focus, .api-form select:focus {
+        outline: 3px solid rgba(99, 102, 241, .16);
+        border-color: var(--primary);
+    }
     .api-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .api-actions .peligro { background: #dc2626; }
     .api-search { max-width: 360px; margin-bottom: 14px; }
-    .api-notice { padding: 12px; margin-bottom: 16px; border-radius: 6px; background: #dbeafe; color: #1e3a8a; }
-    .api-notice.error { background: #fee2e2; color: #991b1b; }
+    .api-notice { padding: 13px 15px; margin-bottom: 16px; border-radius: 10px; background: #dbeafe; color: #1e3a8a; border-left: 4px solid #3b82f6; }
+    .api-notice.error { background: #fee2e2; color: #991b1b; border-left-color: #ef4444; }
     .api-table-wrap { overflow-x: auto; }
-    .api-table { min-width: 650px; }
+    .api-table { min-width: 650px; border-radius: 10px; overflow: hidden; }
+    .api-table tbody tr { transition: background .15s ease; }
+    .api-table tbody tr:hover { background: var(--surface-soft); }
+    .api-table th { color: var(--text); }
+    .advanced-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .advanced-grid > section {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+    }
+    .advanced-grid canvas { max-height: 280px; }
+    .ia-result { border-left: 4px solid #6366f1; background: rgba(99, 102, 241, .10); padding: 14px; margin-top: 12px; border-radius: 10px; }
+    .loading { opacity: .65; }
+    .ia-history { max-height: 260px; overflow-y: auto; }
+    .ia-history article { border-bottom: 1px solid #e2e8f0; padding: 10px 0; }
     [hidden] { display: none !important; }
     @media (max-width: 600px) {
         .api-form { grid-template-columns: 1fr; }
         .api-form .campo-completo { grid-column: auto; }
         .api-card { padding: 18px; }
+        .advanced-grid { grid-template-columns: 1fr; }
+        .client-hero { flex-direction: column; }
     }
 </style>
 
 <section class="api-layout">
     <div class="api-card">
-        <h2>Cliente de la API REST</h2>
-        <p>Inicia sesión con un usuario de Django. Las operaciones de contactos se realizan mediante la API autenticada con JWT.</p>
+        <div class="client-hero">
+            <div>
+                <h2>Centro de contactos inteligente</h2>
+                <p>Gestiona contactos, explora tendencias y usa Gemini con una sesión segura mediante JWT.</p>
+            </div>
+            <span id="session-status" class="status-pill">Sin conexión</span>
+        </div>
         <div id="api-notice" class="api-notice" role="status" aria-live="polite" hidden></div>
 
         <form id="login-form" class="api-form">
@@ -72,6 +137,15 @@
                 <label for="contact-direccion">Dirección</label>
                 <input id="contact-direccion" name="direccion" maxlength="200">
             </div>
+            <div class="campo campo-completo">
+                <label for="contact-categoria">Categoría</label>
+                <select id="contact-categoria" name="categoria">
+                    <option value="SIN_CLASIFICAR">Sin clasificar</option>
+                    <option value="PROSPECTO">Prospecto</option>
+                    <option value="SEGUIMIENTO">Seguimiento</option>
+                    <option value="CLIENTE">Cliente</option>
+                </select>
+            </div>
             <div class="campo-completo api-actions">
                 <button id="save-contact" type="submit">Guardar contacto</button>
                 <button id="cancel-edit" class="secundario" type="button" hidden>Cancelar edición</button>
@@ -90,15 +164,44 @@
                         <th>Correo</th>
                         <th>Teléfono</th>
                         <th>Dirección</th>
+                        <th>Categoría</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="contact-list"></tbody>
             </table>
         </div>
+
+        <div class="advanced-grid" style="margin-top: 24px;">
+            <section>
+                <h3>Analisis inteligente</h3>
+                <p>Clasifica un contacto real y genera una recomendacion basada en sus datos.</p>
+                <label for="ia-contact">Contacto</label>
+                <select id="ia-contact" style="width: 100%; padding: 10px; margin: 6px 0 10px;"></select>
+                <button id="ia-button" type="button">Analizar con IA</button>
+                <div id="ia-result" class="ia-result" role="status" aria-live="polite" hidden></div>
+            </section>
+            <section>
+                <h3>Grafico interactivo</h3>
+                <label for="chart-period">Periodo</label>
+                <select id="chart-period" style="padding: 8px; margin: 6px 0 10px;">
+                    <option value="3">Ultimos 3 meses</option>
+                    <option value="12" selected>Ultimos 12 meses</option>
+                    <option value="60">Ultimos 5 años</option>
+                </select>
+                <canvas id="contacts-chart" aria-label="Contactos registrados por mes"></canvas>
+                <p id="chart-status" role="status">Cargando datos...</p>
+            </section>
+            <section class="campo-completo">
+                <h3>Historial de analisis IA</h3>
+                <p>Solo se muestran los resultados asociados a tu usuario.</p>
+                <div id="ia-history" class="ia-history" role="status" aria-live="polite">Cargando historial...</div>
+            </section>
+        </div>
     </section>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
     (() => {
         const apiUrl = '/api/contactos/';
@@ -111,8 +214,16 @@
         const cancelEditButton = document.getElementById('cancel-edit');
         const saveButton = document.getElementById('save-contact');
         const searchInput = document.getElementById('contact-search');
+        const iaContact = document.getElementById('ia-contact');
+        const iaButton = document.getElementById('ia-button');
+        const iaResult = document.getElementById('ia-result');
+        const chartPeriod = document.getElementById('chart-period');
+        const chartStatus = document.getElementById('chart-status');
+        const iaHistory = document.getElementById('ia-history');
+        const sessionStatus = document.getElementById('session-status');
         let contacts = [];
         let editingId = null;
+        let contactsChart = null;
 
         function showNotice(message, isError = false) {
             notice.textContent = message;
@@ -164,6 +275,8 @@
             sessionStorage.removeItem('refresh');
             contactSection.hidden = true;
             logoutButton.hidden = true;
+            sessionStatus.textContent = 'Sin conexión';
+            sessionStatus.style.background = 'rgba(255, 255, 255, .16)';
             resetContactForm();
             contactList.replaceChildren();
         }
@@ -177,7 +290,7 @@
         function renderContacts() {
             const query = searchInput.value.trim().toLocaleLowerCase();
             const visibleContacts = contacts.filter((contact) =>
-                [contact.nombre, contact.apellido, contact.email, contact.telefono, contact.direccion]
+                [contact.nombre, contact.apellido, contact.email, contact.telefono, contact.direccion, contact.categoria]
                     .some((value) => (value || '').toLocaleLowerCase().includes(query))
             );
             contactList.replaceChildren();
@@ -185,7 +298,7 @@
             if (!visibleContacts.length) {
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
-                cell.colSpan = 6;
+                cell.colSpan = 7;
                 cell.textContent = 'No hay contactos que mostrar.';
                 row.append(cell);
                 contactList.append(row);
@@ -194,12 +307,19 @@
 
             visibleContacts.forEach((contact) => {
                 const row = document.createElement('tr');
+                const categorias = {
+                    CLIENTE: 'Cliente',
+                    PROSPECTO: 'Prospecto',
+                    SEGUIMIENTO: 'Seguimiento',
+                    SIN_CLASIFICAR: 'Sin clasificar',
+                };
                 row.append(
                     makeCell(contact.nombre),
                     makeCell(contact.apellido),
                     makeCell(contact.email),
                     makeCell(contact.telefono),
-                    makeCell(contact.direccion)
+                    makeCell(contact.direccion),
+                    makeCell(categorias[contact.categoria] || 'Sin clasificar')
                 );
 
                 const actions = document.createElement('td');
@@ -224,6 +344,106 @@
         async function loadContacts() {
             contacts = await sendRequest(apiUrl);
             renderContacts();
+            renderIaContactOptions();
+            await loadChart();
+            await loadIaHistory();
+        }
+
+        async function loadIaHistory() {
+            iaHistory.textContent = 'Cargando historial...';
+            try {
+                const history = await sendRequest('/api/resultados-ia/');
+                iaHistory.replaceChildren();
+                if (!history.length) {
+                    iaHistory.textContent = 'Todavia no hay analisis registrados.';
+                    return;
+                }
+                history.forEach((item) => {
+                    const article = document.createElement('article');
+                    const title = document.createElement('strong');
+                    title.textContent = `${item.contacto_nombre || 'Contacto'} - ${item.clasificacion}`;
+                    const summary = document.createElement('p');
+                    summary.textContent = item.resumen;
+                    const recommendation = document.createElement('p');
+                    recommendation.textContent = `Recomendacion: ${item.recomendacion}`;
+                    const meta = document.createElement('small');
+                    meta.textContent = `Prioridad: ${item.nivel_prioridad} · Modelo: ${item.modelo}`;
+                    article.append(title, summary, recommendation, meta);
+                    iaHistory.append(article);
+                });
+            } catch (error) {
+                iaHistory.textContent = error.message || 'No se pudo cargar el historial.';
+            }
+        }
+
+        function renderIaContactOptions() {
+            iaContact.replaceChildren();
+            if (!contacts.length) {
+                const option = document.createElement('option');
+                option.textContent = 'No hay contactos disponibles';
+                iaContact.append(option);
+                iaButton.disabled = true;
+                return;
+            }
+            iaButton.disabled = false;
+            contacts.forEach((contact) => {
+                const option = document.createElement('option');
+                option.value = contact.id;
+                option.textContent = `${contact.nombre} ${contact.apellido}`;
+                iaContact.append(option);
+            });
+        }
+
+        async function loadChart() {
+            chartStatus.textContent = 'Cargando datos...';
+            try {
+                const data = await sendRequest(`/api/contactos/estadisticas/?meses=${chartPeriod.value}`);
+                const labels = data.por_mes.map((item) => item.label);
+                const totals = data.por_mes.map((item) => item.total);
+                const context = document.getElementById('contacts-chart');
+                if (typeof Chart === 'undefined') {
+                    chartStatus.textContent = 'No se pudo cargar la libreria grafica. Revisa la conexion.';
+                    return;
+                }
+                if (contactsChart) contactsChart.destroy();
+                const darkTheme = document.documentElement.dataset.theme === 'dark';
+                const chartTextColor = darkTheme ? '#cbd5e1' : '#475569';
+                const chartGridColor = darkTheme ? 'rgba(148, 163, 184, .16)' : 'rgba(100, 116, 139, .14)';
+                contactsChart = new Chart(context, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Contactos registrados',
+                            data: totals,
+                            backgroundColor: darkTheme ? '#818cf8' : '#6366f1',
+                            borderRadius: 6,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: true },
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: chartTextColor },
+                                grid: { color: chartGridColor },
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: chartTextColor, precision: 0 },
+                                grid: { color: chartGridColor },
+                            },
+                        },
+                    },
+                });
+                chartStatus.textContent = `${data.total} contactos totales. Selecciona el periodo para actualizar.`;
+            } catch (error) {
+                chartStatus.textContent = error.message || 'No se pudo cargar el grafico.';
+            }
         }
 
         function resetContactForm() {
@@ -254,6 +474,8 @@
                 sessionStorage.setItem('refresh', tokens.refresh);
                 contactSection.hidden = false;
                 logoutButton.hidden = false;
+                sessionStatus.textContent = 'Sesión activa';
+                sessionStatus.style.background = 'rgba(34, 197, 94, .28)';
                 await loadContacts();
                 showNotice('Sesión iniciada. API conectada.');
             } catch (error) {
@@ -287,7 +509,7 @@
 
             if (button.dataset.action === 'edit') {
                 editingId = contact.id;
-                for (const field of ['nombre', 'apellido', 'email', 'telefono', 'direccion']) {
+                for (const field of ['nombre', 'apellido', 'email', 'telefono', 'direccion', 'categoria']) {
                     contactForm.elements[field].value = contact[field] || '';
                 }
                 saveButton.textContent = 'Actualizar contacto';
@@ -309,6 +531,36 @@
 
         searchInput.addEventListener('input', renderContacts);
         cancelEditButton.addEventListener('click', resetContactForm);
+        chartPeriod.addEventListener('change', loadChart);
+        iaButton.addEventListener('click', async () => {
+            if (!iaContact.value) return;
+            iaButton.disabled = true;
+            iaButton.classList.add('loading');
+            iaResult.hidden = false;
+            iaResult.textContent = 'Analizando datos del contacto...';
+            try {
+                const result = await sendRequest(
+                    `/api/contactos/${iaContact.value}/analizar-ia/`,
+                    { method: 'POST', body: '{}' }
+                );
+                iaResult.replaceChildren();
+                const title = document.createElement('strong');
+                title.textContent = result.clasificacion;
+                const summary = document.createElement('p');
+                summary.textContent = result.resumen;
+                const recommendation = document.createElement('p');
+                recommendation.textContent = `Recomendacion: ${result.recomendacion}`;
+                const meta = document.createElement('p');
+                meta.textContent = `Prioridad: ${result.nivel_prioridad} · Modelo: ${result.modelo}`;
+                iaResult.append(title, summary, recommendation, meta);
+                await loadIaHistory();
+            } catch (error) {
+                iaResult.textContent = error.message || 'No se pudo completar el analisis.';
+            } finally {
+                iaButton.disabled = false;
+                iaButton.classList.remove('loading');
+            }
+        });
         logoutButton.addEventListener('click', () => {
             clearSession();
             showNotice('Sesión cerrada.');
@@ -317,8 +569,16 @@
         if (sessionStorage.getItem('access')) {
             contactSection.hidden = false;
             logoutButton.hidden = false;
+            sessionStatus.textContent = 'Sesión activa';
+            sessionStatus.style.background = 'rgba(34, 197, 94, .28)';
             loadContacts().catch((error) => showNotice(error.message, true));
         }
+
+        window.addEventListener('agenda-theme-change', () => {
+            if (typeof Chart !== 'undefined' && contactsChart) {
+                loadChart();
+            }
+        });
     })();
 </script>
 {% endblock %}

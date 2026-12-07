@@ -24,7 +24,10 @@ def crear_contacto(request):
     if request.method == 'POST':
         form = ContactoForm(request.POST)
         if form.is_valid():
-            form.save()
+            contacto = form.save(commit=False)
+            if request.user.is_authenticated:
+                contacto.creado_por = request.user
+            contacto.save()
             return redirect('lista_contactos')
     else:
         form = ContactoForm()

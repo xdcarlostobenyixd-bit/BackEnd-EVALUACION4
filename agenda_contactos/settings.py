@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,7 +11,14 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-default-key')
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        os.getenv('RENDER_EXTERNAL_HOSTNAME', '*'),
+    ).split(',')
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -74,19 +83,35 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'agenda_contactos.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME') or os.getenv('database', 'postgres'),
-        'USER': os.getenv('DB_USER') or os.getenv('user'),
-        'PASSWORD': os.getenv('DB_PASSWORD') or os.getenv('password'),
-        'HOST': os.getenv('DB_HOST') or os.getenv('host'),
-        'PORT': os.getenv('DB_PORT') or os.getenv('port', '6543'),
-        'OPTIONS': {
-            'sslmode': 'require',
-        },
+if os.getenv('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.parse(
+            os.environ['DATABASE_URL'],
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
-}
+elif os.getenv('DB_ENGINE', 'postgresql').lower() == 'sqlite':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / os.getenv('DB_NAME', 'db.sqlite3'),
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME') or os.getenv('database', 'postgres'),
+            'USER': os.getenv('DB_USER') or os.getenv('user'),
+            'PASSWORD': os.getenv('DB_PASSWORD') or os.getenv('password'),
+            'HOST': os.getenv('DB_HOST') or os.getenv('host'),
+            'PORT': os.getenv('DB_PORT') or os.getenv('port', '6543'),
+            'OPTIONS': {
+                'sslmode': 'require',
+            },
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

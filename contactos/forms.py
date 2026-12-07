@@ -6,7 +6,7 @@ from .validators import normalize_email, normalize_telefono
 class ContactoForm(forms.ModelForm):
     class Meta:
         model = Contacto
-        fields = ['nombre', 'apellido', 'email', 'telefono', 'direccion']
+        fields = ['nombre', 'apellido', 'email', 'telefono', 'direccion', 'categoria']
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -32,6 +32,10 @@ class ContactoForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Ej: Av. Principal 123',
                 'style': 'width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top: 5px;'
+            }),
+            'categoria': forms.Select(attrs={
+                'class': 'form-control',
+                'style': 'width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top: 5px;',
             }),
         }
 

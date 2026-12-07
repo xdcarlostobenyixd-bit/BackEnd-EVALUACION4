@@ -7,17 +7,47 @@
     <style>
         * { box-sizing: border-box; }
 
+        :root {
+            --page-bg: #eef2ff;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #172033;
+            --muted: #64748b;
+            --border: #dbe3ef;
+            --header: #172554;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --shadow: 0 12px 32px rgba(30, 41, 59, .10);
+        }
+
+        html[data-theme="dark"] {
+            --page-bg: #0f172a;
+            --surface: #1e293b;
+            --surface-soft: #172033;
+            --text: #e5e7eb;
+            --muted: #a9b4c7;
+            --border: #334155;
+            --header: #111827;
+            --primary: #818cf8;
+            --primary-hover: #a5b4fc;
+            --shadow: 0 14px 34px rgba(0, 0, 0, .28);
+        }
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            color: #222;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(99, 102, 241, .12), transparent 30rem),
+                var(--page-bg);
+            color: var(--text);
+            transition: background .25s ease, color .25s ease;
         }
 
         header {
-            background: #1f2937;
+            background: linear-gradient(135deg, var(--header), #312e81);
             color: white;
-            padding: 22px;
+            padding: 18px 0;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, .16);
         }
 
         header .contenedor {
@@ -36,7 +66,11 @@
             color: white;
             text-decoration: none;
             margin-left: 15px;
+            font-weight: 600;
+            opacity: .92;
         }
+
+        nav a:hover { opacity: 1; }
 
         .contenedor {
             width: min(1100px, 92%);
@@ -44,14 +78,15 @@
         }
 
         main {
-            padding: 35px 0;
+            padding: 32px 0 48px;
         }
 
         .tarjeta {
-            background: white;
+            background: var(--surface);
             padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
             margin-bottom: 20px;
         }
 
@@ -68,8 +103,10 @@
         input {
             width: 100%;
             padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
         }
 
         .form-group {
@@ -85,12 +122,26 @@
         button, .boton {
             display: inline-block;
             border: 0;
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 10px 15px;
             text-decoration: none;
             cursor: pointer;
-            background: #2563eb;
+            background: var(--primary);
             color: white;
+            font-weight: 700;
+            transition: transform .15s ease, background .15s ease;
+        }
+
+        button:hover, .boton:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        #theme-toggle {
+            margin-left: 15px;
+            padding: 9px 12px;
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .25);
         }
 
         .secundario { background: #6b7280; }
@@ -105,12 +156,14 @@
         th, td {
             text-align: left;
             padding: 13px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid var(--border);
         }
 
         th {
-            background: #f0f2f5;
+            background: var(--surface-soft);
         }
+
+        table { color: var(--text); }
 
         .acciones {
             display: flex;
@@ -155,6 +208,7 @@
             <a href="{% url 'lista_contactos' %}">Inicio</a>
             <a href="{% url 'cliente_api' %}">Cliente API</a>
             <a href="{% url 'agregar_contacto' %}">Agregar contacto</a>
+            <button id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">Modo oscuro</button>
         </nav>
     </div>
 </header>
@@ -168,6 +222,34 @@
 
     {% block content %}{% endblock %}
 </main>
+
+<script>
+    (() => {
+        const savedTheme = localStorage.getItem('agenda-theme');
+        const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = savedTheme || preferredTheme;
+        const root = document.documentElement;
+        const button = document.getElementById('theme-toggle');
+
+        function applyTheme(nextTheme) {
+            root.dataset.theme = nextTheme;
+            if (button) {
+                button.textContent = nextTheme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+                button.setAttribute('aria-label', nextTheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+            }
+        }
+
+        applyTheme(theme);
+        if (button) {
+            button.addEventListener('click', () => {
+                const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem('agenda-theme', nextTheme);
+                applyTheme(nextTheme);
+                window.dispatchEvent(new CustomEvent('agenda-theme-change', { detail: nextTheme }));
+            });
+        }
+    })();
+</script>
 
 </body>
 </html>

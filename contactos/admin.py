@@ -1,7 +1,7 @@
 import csv
 from django.contrib import admin
 from django.http import HttpResponse
-from .models import Contacto
+from .models import Contacto, ResultadoIA
 
 
 admin.site.site_header = "Administración de Agenda de Contactos"
@@ -20,7 +20,15 @@ def exportar_a_csv(modeladmin, request, queryset):
 
 @admin.register(Contacto)
 class ContactoAdmin(admin.ModelAdmin):
-    list_display = ('nombre', 'apellido', 'email', 'telefono', 'fecha_creacion')
-    search_fields = ('nombre', 'apellido', 'email')  
-    list_filter = ('fecha_creacion',)
+    list_display = ('nombre', 'apellido', 'email', 'telefono', 'categoria', 'creado_por', 'fecha_creacion')
+    search_fields = ('nombre', 'apellido', 'email', 'categoria')
+    list_filter = ('categoria', 'fecha_creacion')
     actions = [exportar_a_csv]  
+
+
+@admin.register(ResultadoIA)
+class ResultadoIAAdmin(admin.ModelAdmin):
+    list_display = ('contacto', 'clasificacion', 'nivel_prioridad', 'modelo', 'creado_por', 'creado_en')
+    list_filter = ('nivel_prioridad', 'modelo', 'creado_en')
+    search_fields = ('clasificacion', 'resumen', 'recomendacion', 'contacto__nombre', 'contacto__apellido')
+    readonly_fields = ('contacto', 'clasificacion', 'resumen', 'recomendacion', 'nivel_prioridad', 'modelo', 'creado_por', 'creado_en')

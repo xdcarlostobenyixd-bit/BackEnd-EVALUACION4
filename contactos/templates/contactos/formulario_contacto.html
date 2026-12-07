@@ -44,6 +44,12 @@
             {% if form.direccion.errors %}<div class="text-danger small">{{ form.direccion.errors }}</div>{% endif %}
         </div>
 
+        <div class="mb-3">
+            <label for="id_categoria" class="form-label">Categoría:</label>
+            {{ form.categoria }}
+            {% if form.categoria.errors %}<div class="text-danger small">{{ form.categoria.errors }}</div>{% endif %}
+        </div>
+
         <div class="mt-4">
             <button type="submit" class="btn btn-primary me-2">Guardar</button>
             <a href="{% url 'lista_contactos' %}" class="btn btn-secondary">Cancelar</a>

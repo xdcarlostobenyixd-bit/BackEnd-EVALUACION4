@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Contactos</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Agenda inteligente</p>
+            <h1>Centro de contactos</h1>
+        </div>
+        <button id="theme-toggle" type="button" class="secondary-button">Modo oscuro</button>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <div class="hero">
+                <div>
+                    <h2>Gestiona y analiza tus contactos</h2>
+                    <p>Conectado a Django REST mediante autenticación JWT.</p>
+                </div>
+                <span id="session-status" class="status-pill">Sin conexión</span>
+            </div>
+
+            <label for="api-base">URL pública del backend</label>
+            <input id="api-base" type="url" placeholder="https://tu-api.onrender.com">
+
+            <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+            <form id="login-form" class="grid-form">
+                <div>
+                    <label for="username">Usuario</label>
+                    <input id="username" name="username" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="actions">
+                    <button type="submit">Iniciar sesión</button>
+                    <button id="logout-button" type="button" class="secondary-button" hidden>Cerrar sesión</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="app-section" class="card" hidden>
+            <h2>Contactos</h2>
+            <form id="contact-form" class="grid-form">
+                <div>
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" name="nombre" maxlength="100" required>
+                </div>
+                <div>
+                    <label for="apellido">Apellido</label>
+                    <input id="apellido" name="apellido" maxlength="100" required>
+                </div>
+                <div>
+                    <label for="email">Correo electrónico</label>
+                    <input id="email" name="email" type="email" maxlength="254" required>
+                </div>
+                <div>
+                    <label for="telefono">Teléfono</label>
+                    <input id="telefono" name="telefono" maxlength="20" required>
+                </div>
+                <div class="full-field">
+                    <label for="direccion">Dirección</label>
+                    <input id="direccion" name="direccion" maxlength="200">
+                </div>
+                <div class="full-field">
+                    <label for="categoria">Categoría</label>
+                    <select id="categoria" name="categoria">
+                        <option value="SIN_CLASIFICAR">Sin clasificar</option>
+                        <option value="PROSPECTO">Prospecto</option>
+                        <option value="SEGUIMIENTO">Seguimiento</option>
+                        <option value="CLIENTE">Cliente</option>
+                    </select>
+                </div>
+                <div class="actions full-field">
+                    <button id="save-contact" type="submit">Guardar contacto</button>
+                    <button id="cancel-edit" type="button" class="secondary-button" hidden>Cancelar edición</button>
+                </div>
+            </form>
+
+            <div class="section-heading">
+                <h3>Contactos registrados</h3>
+                <input id="contact-search" type="search" placeholder="Buscar contactos">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Dirección</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contact-list"></tbody>
+                </table>
+            </div>
+
+            <div class="advanced-grid">
+                <section class="panel">
+                    <h3>Análisis inteligente</h3>
+                    <label for="ia-contact">Contacto</label>
+                    <select id="ia-contact"></select>
+                    <button id="ia-button" type="button">Analizar con Gemini</button>
+                    <div id="ia-result" class="ia-result" hidden></div>
+                </section>
+
+                <section class="panel">
+                    <h3>Gráfico interactivo</h3>
+                    <label for="chart-period">Periodo</label>
+                    <select id="chart-period">
+                        <option value="3">Últimos 3 meses</option>
+                        <option value="12" selected>Últimos 12 meses</option>
+                        <option value="60">Últimos 5 años</option>
+                    </select>
+                    <canvas id="contacts-chart"></canvas>
+                    <p id="chart-status" role="status">Cargando datos...</p>
+                </section>
+
+                <section class="panel full-panel">
+                    <h3>Historial de análisis IA</h3>
+                    <div id="ia-history" class="ia-history">Cargando historial...</div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
